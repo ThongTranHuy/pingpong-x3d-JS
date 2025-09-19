@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ping Pong 3D - Luật chơi mới</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #2b5876, #4e4376);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a8d8ff;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        
+        .table {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #0a7a42, #0c9c55);
+            border: 10px solid #804000;
+            border-radius: 10px;
+            transform: rotateX(60deg);
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .net {
+            position: absolute;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to bottom, #fff, #ddd);
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .paddle {
+            position: absolute;
+            width: 120px;
+            height: 20px;
+            border-radius: 5px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s;
+        }
+        
+        .paddle-bottom {
+            background: linear-gradient(to bottom, #00ffff, #00a0a0);
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(0);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            cursor: grab;
+        }
+        
+        .paddle-top {
+            background: linear-gradient(to bottom, #ff00ff, #a000a0);
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(0);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #ffff00, #ffa500);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateZ(0);
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.7);
+        }
+        
+        .line {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .center-line {
+            width: 2px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .edge-line {
+            width: 100%;
+            height: 2px;
+            left: 0;
+        }
+        
+        .edge-line.top {
+            top: 0;
+        }
+        
+        .edge-line.bottom {
+            bottom: 0;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        .instructions h2 {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding: 0 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #ff7e5f;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+            position: absolute;
+            left: 0;
+        }
+        
+        .paddle-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin: 20px 0;
+            gap: 20px;
+        }
+        
+        .paddle-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .paddle-card.bottom {
+            border-top: 4px solid #00ffff;
+        }
+        
+        .paddle-card.top {
+            border-top: 4px solid #ff00ff;
+        }
+        
+        .paddle-card h3 {
+            margin-bottom: 10px;
+            color: #ffcc00;
+        }
+        
+        .score-board {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffcc00;
+            margin: 10px 0;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #a8d8ff;
+            font-size: 0.9rem;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .game-over h2 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 850px) {
+            .game-container {
+                width: 100%;
+                height: 400px;
+            }
+            
+            .paddle-info {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ping Pong 3D - Luật chơi mới</h1>
+            <p class="subtitle">Cả hai bên đều phải đón bóng, đón hụt là mất điểm!</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="table">
+                <div class="net"></div>
+                <div class="line center-line"></div>
+                <div class="line edge-line top"></div>
+                <div class="line edge-line bottom"></div>
+                <div class="paddle paddle-bottom" id="bottom-paddle"></div>
+                <div class="paddle paddle-top" id="top-paddle"></div>
+                <div class="ball" id="ball"></div>
+            </div>
+            <div class="game-over" id="game-over">
+                <h2>Bạn đã thua!</h2>
+                <button id="restart-btn">Chơi lại</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>Hướng Dẫn Chơi</h2>
+            <ul>
+                <li>Di chuyển chuột trên vùng chơi để điều khiển vợt dưới (màu xanh)</li>
+                <li>Vợt trên (màu hồng) sẽ tự động di chuyển theo bóng</li>
+                <li>Cả hai bên đều phải đón bóng, nếu đón hụt thì bên kia được điểm</li>
+                <li>Bóng sẽ tăng tốc độ sau mỗi lần đỡ bóng thành công</li>
+            </ul>
+        </div>
+        
+        <div class="paddle-info">
+            <div class="paddle-card bottom">
+                <h3>Vợt Dưới</h3>
+                <p>Điều khiển bằng chuột</p>
+                <p>Màu xanh lam</p>
+            </div>
+            
+            <div class="paddle-card top">
+                <h3>Vợt Trên</h3>
+                <p>Tự động di chuyển</p>
+                <p>Màu hồng</p>
+            </div>
+        </div>
+        
+        <div class="score-board">
+            <h2>Điểm Số</h2>
+            <div class="score">Người chơi: <span id="player-score">0</span> | Máy: <span id="computer-score">0</span></div>
+            <div class="controls">
+                <button id="reset-btn">Chơi Lại</button>
+                <button id="pause-btn">Tạm Dừng</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Ping Pong 3D - Luật chơi mới: Cả hai bên đều phải đón bóng</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bottomPaddle = document.getElementById('bottom-paddle');
+            const topPaddle = document.getElementById('top-paddle');
+            const ball = document.getElementById('ball');
+            const gameContainer = document.querySelector('.game-container');
+            const playerScoreElem = document.getElementById('player-score');
+            const computerScoreElem = document.getElementById('computer-score');
+            const resetBtn = document.getElementById('reset-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const gameOver = document.getElementById('game-over');
+            const restartBtn = document.getElementById('restart-btn');
+            
+            let playerScore = 0;
+            let computerScore = 0;
+            let gameRunning = true;
+            let ballX = 400;
+            let ballY = 250;
+            let ballSpeedX = 3;
+            let ballSpeedY = 3;
+            let topPaddleX = 400;
+            let hitCount = 0;
+            let maxScore = 5;
+            
+            // Cập nhật điểm số
+            function updateScore() {
+                playerScoreElem.textContent = playerScore;
+                computerScoreElem.textContent = computerScore;
+                
+                // Kiểm tra thắng thua
+                if (playerScore >= maxScore || computerScore >= maxScore) {
+                    gameRunning = false;
+                    gameOver.style.display = 'block';
+                    gameOver.querySelector('h2').textContent = 
+                        playerScore >= maxScore ? 'Bạn đã thắng!' : 'Bạn đã thua!';
+                }
+            }
+            
+            // Di chuyển paddle dưới theo chuột
+            gameContainer.addEventListener('mousemove', function(e) {
+                if (!gameRunning) return;
+                
+                const rect = gameContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                
+                // Giới hạn paddle trong vùng chơi
+                const minX = 60;
+                const maxX = rect.width - 60;
+                
+                if (x >= minX && x <= maxX) {
+                    bottomPaddle.style.left = (x - 60) + 'px';
+                }
+            });
+            
+            // Tăng tốc độ bóng
+            function increaseBallSpeed() {
+                hitCount++;
+                
+                // Tăng tốc độ mỗi 3 lần đỡ bóng
+                if (hitCount % 3 === 0) {
+                    ballSpeedX *= 1.1;
+                    ballSpeedY *= 1.1;
+                    
+                    // Hiệu ứng thay đổi màu bóng khi tăng tốc
+                    ball.style.background = 'radial-gradient(circle at 30% 30%, #ffff00, #ff5500)';
+                    setTimeout(() => {
+                        ball.style.background = 'radial-gradient(circle at 30% 30%, #ffff00, #ffa500)';
+                    }, 300);
+                }
+            }
+            
+            // Di chuyển ball và paddle trên
+            function gameLoop() {
+                if (!gameRunning) return;
+                
+                // Di chuyển ball
+                ballX += ballSpeedX;
+                ballY += ballSpeedY;
+                
+                // Xử lý va chạm với tường
+                if (ballX <= 10 || ballX >= 790) {
+                    ballSpeedX = -ballSpeedX;
+                }
+                
+                // Xử lý va chạm với paddle dưới
+                const bottomPaddleRect = bottomPaddle.getBoundingClientRect();
+                const ballRect = ball.getBoundingClientRect();
+                
+                if (ballY >= 440 && ballY <= 450 &&
+                    ballX + 10 >= parseInt(bottomPaddle.style.left) && 
+                    ballX - 10 <= parseInt(bottomPaddle.style.left) + 120) {
+                    ballSpeedY = -ballSpeedY;
+                    increaseBallSpeed();
+                }
+                
+                // Xử lý va chạm với paddle trên
+                if (ballY <= 60 && ballY >= 50 &&
+                    ballX + 10 >= topPaddleX - 60 && 
+                    ballX - 10 <= topPaddleX + 60) {
+                    ballSpeedY = -ballSpeedY;
+                    increaseBallSpeed();
+                }
+                
+                // Xử lý thắng/thua - cả hai bên đều phải đón bóng
+                if (ballY > 500) {
+                    // Ball ra khỏi biên dưới - người chơi đón hụt
+                    computerScore++;
+                    resetBall();
+                    updateScore();
+                } else if (ballY < 0) {
+                    // Ball ra khỏi biên trên - máy đón hụt
+                    playerScore++;
+                    resetBall();
+                    updateScore();
+                }
+                
+                // Di chuyển paddle trên theo ball
+                const diff = ballX - topPaddleX;
+                if (Math.abs(diff) > 2) {
+                    // Máy chơi với độ khó tăng dần
+                    const difficulty = Math.min(0.07, 0.03 + computerScore * 0.005);
+                    topPaddleX += diff * difficulty;
+                    
+                    // Giới hạn paddle trong vùng chơi
+                    const minX = 60;
+                    const maxX = 740;
+                    
+                    if (topPaddleX < minX) topPaddleX = minX;
+                    if (topPaddleX > maxX) topPaddleX = maxX;
+                    
+                    topPaddle.style.left = (topPaddleX - 60) + 'px';
+                }
+                
+                // Cập nhật vị trí ball
+                ball.style.left = (ballX - 10) + 'px';
+                ball.style.top = (ballY - 10) + 'px';
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // Reset ball về vị trí giữa bàn
+            function resetBall() {
+                ballX = 400;
+                ballY = 250;
+                
+                // Ngẫu nhiên hướng bóng
+                const randomDirection = Math.random() > 0.5 ? 1 : -1;
+                ballSpeedX = (Math.random() * 2 + 2) * (Math.random() > 0.5 ? 1 : -1);
+                ballSpeedY = (Math.random() * 2 + 2) * randomDirection;
+            }
+            
+            // Reset game
+            function resetGame() {
+                playerScore = 0;
+                computerScore = 0;
+                hitCount = 0;
+                ballSpeedX = 3;
+                ballSpeedY = 3;
+                gameOver.style.display = 'none';
+                gameRunning = true;
+                resetBall();
+                updateScore();
+                gameLoop();
+            }
+            
+            // Nút reset game
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Nút restart game
+            restartBtn.addEventListener('click', resetGame);
+            
+            // Nút tạm dừng
+            pauseBtn.addEventListener('click', function() {
+                gameRunning = !gameRunning;
+                pauseBtn.textContent = gameRunning ? 'Tạm Dừng' : 'Tiếp Tục';
+                
+                if (gameRunning) {
+                    gameLoop();
+                }
+            });
+            
+            // Bắt đầu game
+            resetGame();
+        });
+    </script>
+</body>
+</html>
